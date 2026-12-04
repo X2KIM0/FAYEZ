@@ -1,0 +1,43 @@
+/* Explain: Color palette, typography, and theme tokens for visual consistency. */
+:root {
+    /* Brand */
+    --primary-color: #00E5FF;
+    --primary-hover: #63F0FF;
+    --secondary-color: #7B2BFF;
+    --accent-color: #FF2A55;
+
+    /* Surfaces */
+    --background-color: #090C12;
+    --surface-color: #121722;
+    --surface-raised: #1A2130;
+
+    /* Legacy names kept so shop / cart / trade pages keep working */
+    --carbon-black: #090C12;
+    --electric-cyan: #00E5FF;
+    --ultraviolet: #7B2BFF;
+    --soft-white: #EAF2FF;
+
+    /* Extra neon accents */
+    --gold: #F5B700;
+    --neon-pink: #FF2A55;
+    --neon-mint: #00F59B;
+
+    /* Text */
+    --text-color: #EAF2FF;
+    --text-muted: #8C9BB3;
+
+    /* Lines & glow */
+    --border-color: rgba(234, 242, 255, 0.1);
+    --border-glow: rgba(0, 229, 255, 0.45);
+    --shadow-cyan: 0 0 44px rgba(0, 229, 255, 0.3);
+    --shadow-violet: 0 0 54px rgba(123, 43, 255, 0.34);
+    --shadow-gold: 0 0 42px rgba(245, 183, 0, 0.32);
+    --shadow-mint: 0 0 42px rgba(0, 245, 155, 0.28);
+
+    /* Type */
+    --font-heading: 'Cairo', sans-serif;
+    --font-body: 'IBM Plex Sans Arabic', 'Tajawal', sans-serif;
+
+    --radius-xl: 1.5rem;
+    --radius-pill: 999px;
+}

@@ -1,0 +1,73 @@
+/* Explain: Base styles, typography, and dark mode defaults for the website. */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--background-color);
+    color: var(--text-color);
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(circle at 85% 6%, rgba(0, 229, 255, 0.12), transparent 32rem),
+        radial-gradient(circle at 12% 20%, rgba(123, 43, 255, 0.16), transparent 34rem),
+        radial-gradient(circle at 78% 82%, rgba(0, 245, 155, 0.09), transparent 30rem),
+        linear-gradient(180deg, #090C12 0%, #0B1018 50%, #090C12 100%);
+}
+
+body::before {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: "";
+    background-image: linear-gradient(rgba(234, 242, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(234, 242, 255, 0.03) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 80%);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-heading);
+}
+
+::selection {
+    background: var(--electric-cyan);
+    color: var(--carbon-black);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 700ms ease, transform 700ms ease;
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+}

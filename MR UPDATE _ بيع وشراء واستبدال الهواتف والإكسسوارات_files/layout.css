@@ -1,0 +1,55 @@
+/* Explain: Layout and spacing styles for page structure and responsive design. */
+.section-pad {
+    padding-top: clamp(4rem, 8vw, 7rem);
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+}
+
+.hero-stage {
+    min-height: 92vh;
+}
+
+.orb {
+    position: absolute;
+    z-index: -1;
+    width: 24rem;
+    height: 24rem;
+    border-radius: 999px;
+    filter: blur(90px);
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.orb-cyan {
+    background: rgba(0, 229, 255, 0.34);
+}
+
+.orb-violet {
+    background: rgba(123, 43, 255, 0.4);
+}
+
+.orb-pink {
+    background: rgba(255, 42, 85, 0.28);
+}
+
+.spec-strip {
+    border-top: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-color);
+    background: rgba(18, 23, 34, 0.5);
+    backdrop-filter: blur(16px);
+}
+
+@media (max-width: 640px) {
+    .metric-top {
+        top: 0.75rem;
+        inset-inline-start: 0.75rem;
+    }
+
+    .metric-bottom {
+        bottom: 0.75rem;
+        inset-inline-end: 0.75rem;
+    }
+
+    .cart-row {
+        flex-wrap: wrap;
+    }
+}

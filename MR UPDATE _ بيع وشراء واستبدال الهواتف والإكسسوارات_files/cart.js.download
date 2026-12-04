@@ -1,0 +1,84 @@
+// Explain: JavaScript for managing the shopping cart and its badge.
+document.addEventListener('DOMContentLoaded', function () {
+    var toastTimer = null;
+
+    function setBadge(count) {
+        var badge = document.getElementById('cartBadge');
+        if (!badge) {
+            return;
+        }
+        badge.textContent = String(count);
+        badge.classList.toggle('is-active', count > 0);
+    }
+
+    window.updateCartBadge = function (count) {
+        setBadge(count);
+    };
+
+    function refreshBadge() {
+        if (!window.OrderSystem) {
+            return;
+        }
+        window.OrderSystem.getCart().then(function (res) {
+            if (!res || !res.success || !res.cart) {
+                return;
+            }
+            var total = 0;
+            res.cart.forEach(function (item) {
+                total += Number(item.count) || 0;
+            });
+            setBadge(total);
+        }).catch(function () {
+            setBadge(0);
+        });
+    }
+
+    function showToast(messageTxt) {
+        var toastEl = document.getElementById('cartToast');
+        if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.id = 'cartToast';
+            toastEl.className = 'toast-note';
+            toastEl.setAttribute('role', 'status');
+            toastEl.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toastEl);
+        }
+        toastEl.textContent = messageTxt;
+        toastEl.classList.add('is-visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+            toastEl.classList.remove('is-visible');
+        }, 2600);
+    }
+
+    document.addEventListener('click', function (event) {
+        var target = event.target;
+        var button = target && target.closest ? target.closest('.js-add-to-cart') : null;
+        if (!button) {
+            return;
+        }
+        event.preventDefault();
+
+        var uid = button.getAttribute('data-uid');
+        if (!uid || !window.OrderSystem || button.disabled) {
+            return;
+        }
+
+        button.disabled = true;
+
+        window.OrderSystem.addToCart({ unique_id_txt: uid }, 1).then(function (res) {
+            if (res && res.success) {
+                showToast('تمت إضافة المنتج إلى السلة.');
+                refreshBadge();
+            } else {
+                showToast(res && res.error ? res.error : 'تعذّرت الإضافة، حاول مرة أخرى.');
+            }
+        }).catch(function () {
+            showToast('حدثت مشكلة في الاتصال. حاول مرة أخرى.');
+        }).finally(function () {
+            button.disabled = false;
+        });
+    });
+
+    refreshBadge();
+});

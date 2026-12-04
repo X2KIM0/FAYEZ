@@ -1,0 +1,175 @@
+// Explain: Handles animations, mobile menu, contact form, and trade-in form submissions.
+document.addEventListener('DOMContentLoaded', function () {
+    var setFormStatus = function (el, text, isError) {
+        if (!el) {
+            return;
+        }
+        el.textContent = text;
+        el.className = isError ? 'min-h-6 text-sm text-red-300' : 'min-h-6 text-sm text-[var(--electric-cyan)]';
+    };
+
+    var revealItems = document.querySelectorAll('.reveal');
+
+    if ('IntersectionObserver' in window) {
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    var delay = Number(entry.target.getAttribute('data-reveal-delay') || 0);
+                    window.setTimeout(function () {
+                        entry.target.classList.add('is-visible');
+                    }, delay);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.14 });
+
+        revealItems.forEach(function (item) {
+            observer.observe(item);
+        });
+    } else {
+        revealItems.forEach(function (item) {
+            item.classList.add('is-visible');
+        });
+    }
+
+    var mobileMenuButton = document.getElementById('mobileMenuButton');
+    var mobileMenu = document.getElementById('mobileMenu');
+    var mobileMenuOpenIcon = document.getElementById('mobileMenuOpenIcon');
+    var mobileMenuCloseIcon = document.getElementById('mobileMenuCloseIcon');
+
+    if (mobileMenuButton && mobileMenu && mobileMenuOpenIcon && mobileMenuCloseIcon) {
+        var setMobileMenuOpen = function (isOpen) {
+            mobileMenu.classList.toggle('hidden', !isOpen);
+            mobileMenuOpenIcon.classList.toggle('hidden', isOpen);
+            mobileMenuCloseIcon.classList.toggle('hidden', !isOpen);
+            mobileMenuButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            mobileMenuButton.setAttribute('aria-label', isOpen ? 'إغلاق القائمة' : 'فتح القائمة');
+        };
+
+        mobileMenuButton.addEventListener('click', function () {
+            setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
+        });
+
+        mobileMenu.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', function () {
+                setMobileMenuOpen(false);
+            });
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                setMobileMenuOpen(false);
+            }
+        });
+
+        document.addEventListener('click', function (event) {
+            if (mobileMenu.classList.contains('hidden')) {
+                return;
+            }
+            if (!mobileMenu.contains(event.target) && !mobileMenuButton.contains(event.target)) {
+                setMobileMenuOpen(false);
+            }
+        });
+    }
+
+    var contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var formEl = event.currentTarget;
+            var statusEl = document.getElementById('contactStatus');
+            var submitButton = formEl.querySelector('button[type="submit"]');
+            var emailValue = formEl.email.value.trim();
+
+            if (!emailValue || emailValue.indexOf('@') === -1) {
+                setFormStatus(statusEl, 'يرجى إدخال بريد إلكتروني صحيح.', true);
+                return;
+            }
+
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+            setFormStatus(statusEl, 'جارٍ إرسال رسالتك...', false);
+
+            window.MessagesSystem.submit([
+                { label: 'الاسم بالكامل', value: formEl.fullName.value.trim(), type: 'text' },
+                { label: 'رقم الهاتف', value: formEl.phone.value.trim(), type: 'tel' },
+                { label: 'البريد الإلكتروني', value: emailValue, type: 'email' },
+                { label: 'الموضوع', value: formEl.subject.value, type: 'select' },
+                { label: 'الرسالة', value: formEl.message.value.trim(), type: 'textarea' }
+            ], formEl).then(function (response) {
+                if (response && response.success) {
+                    setFormStatus(statusEl, 'تم إرسال رسالتك، وسنتواصل معك soon.', false);
+                    formEl.reset();
+                } else {
+                    setFormStatus(statusEl, response && response.error ? response.error : 'تعذّر الإرسال. حاول مرة أخرى.', true);
+                }
+            }).catch(function () {
+                setFormStatus(statusEl, 'حدثت مشكلة في الاتصال. حاول مرة أخرى.', true);
+            }).finally(function () {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+            });
+        });
+    }
+
+    var batteryRange = document.getElementById('tradeBattery');
+    var batteryValue = document.getElementById('tradeBatteryValue');
+    if (batteryRange && batteryValue) {
+        var syncBatteryValue = function () {
+            batteryValue.textContent = batteryRange.value + '%';
+        };
+        batteryRange.addEventListener('input', syncBatteryValue);
+        syncBatteryValue();
+    }
+
+    var tradeForm = document.getElementById('tradeForm');
+    if (tradeForm) {
+        tradeForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var formEl = event.currentTarget;
+            var statusEl = document.getElementById('tradeStatus');
+            var submitButton = formEl.querySelector('button[type="submit"]');
+            var emailValue = formEl.email.value.trim();
+            var requestTypeEl = formEl.querySelector('input[name="requestType"]:checked');
+            var requestTypeValue = requestTypeEl ? requestTypeEl.value : 'بيع';
+
+            if (!emailValue || emailValue.indexOf('@') === -1) {
+                setFormStatus(statusEl, 'يرجى إدخال بريد إلكتروني صحيح.', true);
+                return;
+            }
+
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+            setFormStatus(statusEl, 'جارٍ إرسال طلب التسعير...', false);
+
+            window.MessagesSystem.submit([
+                { label: 'نوع الهاتف', value: formEl.model.value.trim(), type: 'text' },
+                { label: 'المساحة', value: formEl.storage.value, type: 'select' },
+                { label: 'نسبة البطارية', value: formEl.battery.value + '%', type: 'text' },
+                { label: 'حالة الجهاز', value: formEl.condition.value, type: 'select' },
+                { label: 'نوع الطلب', value: requestTypeValue, type: 'select' },
+                { label: 'رقم التواصل', value: formEl.phone.value.trim(), type: 'tel' },
+                { label: 'البريد الإلكتروني', value: emailValue, type: 'email' }
+            ], formEl).then(function (response) {
+                if (response && response.success) {
+                    setFormStatus(statusEl, 'تم استلام طلبك، وسنرسل لك تسعيراً فورياً قريباً.', false);
+                    formEl.reset();
+                    if (batteryRange && batteryValue) {
+                        batteryValue.textContent = batteryRange.value + '%';
+                    }
+                } else {
+                    setFormStatus(statusEl, response && response.error ? response.error : 'تعذّر الإرسال. حاول مرة أخرى.', true);
+                }
+            }).catch(function () {
+                setFormStatus(statusEl, 'حدثت مشكلة في الاتصال. حاول مرة أخرى.', true);
+            }).finally(function () {
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+            });
+        });
+    }
+});
